@@ -159,7 +159,7 @@
  *  ✔ sizeof() operator ka return type → size_t hota hai
  *  ✔ <cstddef> ya <string> header mein defined hai
  *  ✔ 32-bit system  → 4 bytes  (0 to 4,294,967,295)
- *     64-bit system  → 8 bytes  (0 to 18,446,744,073,709,551,615)
+ *    64-bit system  → 8 bytes  (0 to 18,446,744,073,709,551,615)
  *
  *  Syntax:
  *        size_t variable_name = value ;

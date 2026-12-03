@@ -1,347 +1,275 @@
 /*
  * ╔═══════════════════════════════════════════════════════════════════════════╗
- * ║                   MEMBER DEREFERENCING OPERATORS IN C++                   ║
+ * ║            MEMBER DEREFERENCING OPERATORS  ( ::*   .*   ->* )             ║
  * ╚═══════════════════════════════════════════════════════════════════════════╝
  *
- *  Member Dereferencing Operator kya hota hai?
+ *  The idea in one picture
  *  ────────────────────────────────────────────────────────────────────────────
- *  ✔ Class ke members (variables/functions) ko pointer ke
- *    zariye access karne ke liye use hote hain
- *  ✔ Yeh operators specifically C++ mein hain → C mein nahi
- *  ✔ 3 tarah ke Member Dereferencing Operators hote hain
+ *  ✔ A normal pointer says "the value is at THIS address".
+ *  ✔ A POINTER TO MEMBER says "use THIS member" — like choosing a
+ *    COLUMN of a table, without choosing the ROW (object) yet.
  *
- *  ┌──────────────┬───────────────────────────────────────────────────────────┐
- *  │  Operator    │  Kaam                                                     │
- *  ├──────────────┼───────────────────────────────────────────────────────────┤
- *  │    ::*       │  Pointer-to-member DECLARE karna                          │
- *  │    .*        │  Object se pointer-to-member ACCESS karna                 │
- *  │    ->*       │  Pointer se pointer-to-member ACCESS karna                │
- *  └──────────────┴───────────────────────────────────────────────────────────┘
+ *                       name       marks     ← columns (members)
+ *                     ┌──────────┬─────────┐
+ *        s1  (row) →  │ "Dev"    │   95    │
+ *        s2  (row) →  │ "Nandini"│   88    │
+ *                     └──────────┴─────────┘
+ *                                  ▲
+ *        int Student::* p = &Student::marks;     ← p = "the marks column"
  *
+ *        s1.*p  → 95        s2.*p  → 88          ← pick a row, get the value
  *
- * ╔═══════════════════════════════════════════════════════════════════════════╗
- * ║  OPERATOR 1 :  ::*  (Pointer-to-Member Declaration)                       ║
- * ╚═══════════════════════════════════════════════════════════════════════════╝
- *
- *  ✔ Class ke member ka pointer DECLARE karne ke liye
- *  ✔ Yeh pointer kisi specific object se bind nahi hota
- *  ✔ Pehle declare karo, phir object ke saath use karo
- *
- *  Syntax (Data Member ka pointer):
- *        data_type ClassName ::* pointerName ;
- *
- *  Syntax (Function Member ka pointer):
- *        return_type (ClassName ::* pointerName)(parameters) ;
- *
- *  Example:
- *        class Student {
- *            public:
- *                int marks;
- *        };
- *
- *        int Student ::* ptr;    // marks ka pointer declare kiya
- *        ptr = &Student::marks;  // marks se bind kiya
+ *  ✔ Simple words me: member pointer kisi OBJECT ka address nahi rakhta,
+ *    sirf ye yaad rakhta hai ki "kaunsa member". Object tum use karte
+ *    waqt dete ho.
  *
  *
  * ╔═══════════════════════════════════════════════════════════════════════════╗
- * ║  OPERATOR 2 :  .*  (Object se Member Access)                              ║
+ * ║   1)  THE THREE OPERATORS                                                 ║
  * ╚═══════════════════════════════════════════════════════════════════════════╝
  *
- *  ✔ Normal object (non-pointer) ke saath use hota hai
- *  ✔ Object aur pointer-to-member ko combine karta hai
- *  ✔ object .* pointerName → member access hota hai
+ *   OPERATOR   USED FOR                          EXAMPLE
+ *   ────────   ────────────────────────────────  ─────────────────────────
+ *   ::*        DECLARE a pointer to a member     int Student::* p;
+ *   .*         use it with an OBJECT             s1.*p
+ *   ->*        use it with a POINTER to object   sPtr->*p
+ *
+ *  ✔ These exist only in C++ (not in C)
+ *
+ *
+ * ╔═══════════════════════════════════════════════════════════════════════════╗
+ * ║   2)  POINTER TO A DATA MEMBER                                            ║
+ * ╚═══════════════════════════════════════════════════════════════════════════╝
+ *
+ *  ✔ Definition: a pointer to a data member identifies ONE member
+ *    variable of a class (for example "marks"), for ANY object of that
+ *    class.
  *
  *  Syntax:
- *        object .* pointerToMember ;
+ *        type ClassName::* pointerName = &ClassName::member;
  *
- *  Example:
- *        Student s1;
- *        s1.marks = 95;
+ *        int    Student::* marksPtr = &Student::marks;
+ *        string Student::* namePtr  = &Student::name;
  *
- *        int Student ::* ptr = &Student::marks;
- *        cout << s1 .* ptr;    // 95 → s1 ka marks access hua
+ *        s1.*marksPtr          // marks of s1    (object)
+ *        sPtr->*marksPtr       // marks of *sPtr (pointer to object)
+ *        s1.*marksPtr = 100;   // can also WRITE through it
+ *
+ *  Reading the declaration
+ *  ────────────────────────────────────────────────────────────────────────────
+ *        int   Student::*   marksPtr
+ *        ───   ──────────   ────────
+ *         │        │            └── the variable's name
+ *         │        └─────────────── "pointer to a member of Student"
+ *         └──────────────────────── the member's type is int
  *
  *
  * ╔═══════════════════════════════════════════════════════════════════════════╗
- * ║  OPERATOR 3 :  ->*  (Pointer se Member Access)                            ║
+ * ║   3)  POINTER TO A MEMBER FUNCTION                                        ║
  * ╚═══════════════════════════════════════════════════════════════════════════╝
  *
- *  ✔ Object ka POINTER ho tab use hota hai
- *  ✔ -> aur * ka combination hai
- *  ✔ objectPointer ->* pointerToMember → member access hota hai
+ *  ✔ Definition: a pointer to a member function identifies one method
+ *    of a class. To call it you must also give an object (because the
+ *    method needs `this`).
  *
  *  Syntax:
- *        objectPointer ->* pointerToMember ;
+ *        return_type (ClassName::* name)(parameter_types) = &ClassName::fn;
  *
- *  Example:
- *        Student *sPtr = &s1;
- *        cout << sPtr ->* ptr;  // 95 → pointer se marks access
+ *        int (Calculator::* op)(int, int) = &Calculator::add;
+ *        (calc.*op)(10, 5);        // with an object
+ *        (calcPtr->*op)(10, 5);    // with a pointer to an object
  *
- *
- *  ┌──────────────────────────────────────────────────────────────────────────┐
- *  │         .*  vs  ->*  COMPARISON                                          │
- *  └──────────────────────────────────────────────────────────────────────────┘
- *
- *  ┌─────────────────────┬────────────────────────────────────────────────────┐
- *  │   .*                │   ->*                                              │
- *  ├─────────────────────┼────────────────────────────────────────────────────┤
- *  │ Normal object use   │ Pointer to object use karo                         │
- *  │ s1 .* ptr           │ sPtr ->* ptr                                       │
- *  │ Direct object       │ Dynamic/heap objects ke liye                       │
- *  └─────────────────────┴────────────────────────────────────────────────────┘
+ *  ⚠ Brackets are compulsory when calling:
+ *        calc.*op(10, 5);     ✘ error: () binds tighter than .*
+ *        (calc.*op)(10, 5);   ✔ first "pick the method", then call it
+ *  ⚠ For a const method, the pointer type also needs const:
+ *        void (Player::* disp)() const = &Player::show;
  *
  *
- *  ┌──────────────────────────────────────────────────────────────────────────┐
- *  │         NORMAL POINTER  vs  MEMBER POINTER                               │
- *  └──────────────────────────────────────────────────────────────────────────┘
+ * ╔═══════════════════════════════════════════════════════════════════════════╗
+ * ║   4)  .*  vs  ->*                                                         ║
+ * ╚═══════════════════════════════════════════════════════════════════════════╝
  *
- *  ┌─────────────────────────┬────────────────────────────────────────────────┐
- *  │  Normal Pointer         │  Member Pointer                                │
- *  ├─────────────────────────┼────────────────────────────────────────────────┤
- *  │ Kisi bhi variable ka    │ Sirf usi class ke member ka                    │
- *  │ address store karta hai │ reference store karta hai                      │
- *  │ int *p = &x;            │ int Cls::*p = &Cls::x;                         │
- *  │ Object se independent   │ Object ke saath use karna padta                │
- *  └─────────────────────────┴────────────────────────────────────────────────┘
+ *   .*                                  ->*
+ *   ──────────────────────────────────  ──────────────────────────────────
+ *   left side is an OBJECT              left side is a POINTER to an object
+ *   s1.*ptr                             sPtr->*ptr
+ *   like  s1.member                     like  sPtr->member
  *
  *
- *  ┌──────────────────────────────────────────────────────────────────────────┐
- *  │               ⚠ BRACKETS ZAROORI (function member pointer)               │
- *  └──────────────────────────────────────────────────────────────────────────┘
+ * ╔═══════════════════════════════════════════════════════════════════════════╗
+ * ║   5)  NORMAL POINTER  vs  MEMBER POINTER                                  ║
+ * ╚═══════════════════════════════════════════════════════════════════════════╝
  *
- *        void (Student::*fp)() = &Student::show;
+ *   NORMAL POINTER  (int* p)            MEMBER POINTER  (int Cls::* p)
+ *   ──────────────────────────────────  ──────────────────────────────────
+ *   stores a real memory address        stores "which member" (an offset)
+ *   usable on its own: *p               needs an object: obj.*p
+ *   int* p = &x;                        int Cls::* p = &Cls::x;
+ *   can point to any int anywhere       only to int members of Cls
  *
- *        s1.*fp();       // ✘ error → () ka precedence .* se zyada
- *        (s1.*fp)();     // ✔ pehle member nikalo, phir call
- *        (sPtr->*fp)();  // ✔
  *
+ * ╔═══════════════════════════════════════════════════════════════════════════╗
+ * ║   6)  WHERE IS THIS USEFUL?  +  MODERN ALTERNATIVES                       ║
+ * ╚═══════════════════════════════════════════════════════════════════════════╝
  *
- *  ┌──────────────────────────────────────────────────────────────────────────┐
- *  │         REAL USE CASE  +  MODERN ALTERNATIVE                             │
- *  └──────────────────────────────────────────────────────────────────────────┘
+ *  ✔ Choose at RUN TIME which member to use:
+ *        "sort students by marks OR by age"  → PROGRAM 13.5
+ *  ✔ Generic code, callbacks, event tables, serialization
+ *  ✔ A member pointer can be empty:  ptr = nullptr;
  *
- *  ✔ Runtime par decide karna ki KAUNSA member use karein
- *        → "marks se sort karo ya age se?"  (PROGRAM 5)
- *  ✔ Callbacks / event systems / generic code
- *  ✔ Member pointer khaali bhi ho sakta hai:  ptr = nullptr;
- *
- *  Modern C++ (zyada readable):
- *        std::invoke(&Student::show, s1);       // C++17
- *        auto f = std::mem_fn(&Student::show);  f(s1);
- *        ranges::sort(v, {}, &Student::marks);  // projection
- *                                               // (44 file)
- *
- * ═════════════════════════════════════════════════════════════════════════════
+ *  Modern, more readable ways:
+ *        std::invoke(&Student::show, s1);        // C++17: calls anything
+ *        std::invoke(&Student::marks, s1);       // reads a data member
+ *        auto f = std::mem_fn(&Student::show);   f(s1);
+ *        ranges::sort(v, {}, &Student::marks);   // "projection" (file 44)
  */
 
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  PROGRAM 1 : ::*  and  .*  Operator
-//              (Data Member Pointer)
-// ─────────────────────────────────────────────────────────────────────────────
+// ┌───────────────────────────────────────────────────────────────────────────┐
+// │  PROGRAM 13.1 : ::* and .* -> pointer to a data member                    │
+// └───────────────────────────────────────────────────────────────────────────┘
 
 #include <iostream>
+#include <string>
 using namespace std;
 
 class Student {
-    public:
-        string name;
-        int    marks;
+public:
+    string name;
+    int    marks;
 };
 
 int main() {
 
-    // ::* → pointer-to-member declare karo
-    int    Student ::* marksPtr = &Student :: marks;
-    string Student ::* namePtr  = &Student :: name;
+    int    Student::* marksPtr = &Student::marks;   // "the marks column"
+    string Student::* namePtr  = &Student::name;    // "the name column"
 
-    // Object banao
-    Student s1;
-    s1.name  = "Dev";
-    s1.marks = 95;
+    Student s1{"Dev", 95};
+    Student s2{"Nandini", 88};
 
-    // .* → object se member access karo
-    cout << "── Using .* Operator ──"        << endl;
-    cout << "Name  : " << s1 .* namePtr      << endl;  // Dev
-    cout << "Marks : " << s1 .* marksPtr     << endl;  // 95
+    cout << s1.*namePtr << " " << s1.*marksPtr << endl;    // Dev 95
+    cout << s2.*namePtr << " " << s2.*marksPtr << endl;    // Nandini 88
+    // same pointers, different objects ✔
 
-    // Doosra object bhi same pointer se access kar sakte hain
-    Student s2;
-    s2.name  = "Nandini";
-    s2.marks = 88;
-
-    cout << "\n── Second Object ──"          << endl;
-    cout << "Name  : " << s2 .* namePtr      << endl;  // Nandini
-    cout << "Marks : " << s2 .* marksPtr     << endl;  // 88
-
+    s2.*marksPtr = 90;                              // writing works too
+    cout << s2.marks << endl;                       // 90
     return 0;
 }
 
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  PROGRAM 2 : ->*  Operator
-//              (Pointer to Object ke saath)
-// ─────────────────────────────────────────────────────────────────────────────
+// ┌───────────────────────────────────────────────────────────────────────────┐
+// │  PROGRAM 13.2 : ->* -> through a pointer to the object                    │
+// └───────────────────────────────────────────────────────────────────────────┘
 
 #include <iostream>
+#include <memory>
+#include <string>
 using namespace std;
 
 class Student {
-    public:
-        string name;
-        int    marks;
+public:
+    string name;
+    int    marks;
 };
 
 int main() {
 
-    // Member pointer declare karo
-    int    Student ::* marksPtr = &Student :: marks;
-    string Student ::* namePtr  = &Student :: name;
+    int    Student::* marksPtr = &Student::marks;
+    string Student::* namePtr  = &Student::name;
 
-    // Object ka pointer banao
-    Student  s1;
-    s1.name  = "Dev";
-    s1.marks = 78;
+    Student s1{"Dev", 78};
+    Student* sPtr = &s1;                            // pointer to an object
+    cout << sPtr->*namePtr << " " << sPtr->*marksPtr << endl;  // Dev 78
 
-    Student *sPtr = &s1;    // object ka pointer
-
-    // ->* → pointer se member access karo
-    cout << "── Using ->* Operator ──"        << endl;
-    cout << "Name  : " << sPtr ->* namePtr    << endl;  // Dev
-    cout << "Marks : " << sPtr ->* marksPtr   << endl;  // 78
-
-    // Heap pe object banao (new)
-    Student *s2 = new Student();
-    s2->name    = "Muskan";
-    s2->marks   = 91;
-
-    cout << "\n── Heap Object with ->* ──"    << endl;
-    cout << "Name  : " << s2 ->* namePtr      << endl;  // Muskan
-    cout << "Marks : " << s2 ->* marksPtr     << endl;  // 91
-
-    delete s2;   // memory free karo
-
+    auto s2 = make_unique<Student>(Student{"Muskan", 91});     // heap object
+    Student* raw = s2.get();
+    cout << raw->*namePtr << " " << raw->*marksPtr << endl;    // Muskan 91
     return 0;
 }
 
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  PROGRAM 3 : Function Member Pointer
-//              (Member Function ka pointer)
-// ─────────────────────────────────────────────────────────────────────────────
+// ┌───────────────────────────────────────────────────────────────────────────┐
+// │  PROGRAM 13.3 : pointer to a member FUNCTION                              │
+// └───────────────────────────────────────────────────────────────────────────┘
 
 #include <iostream>
 using namespace std;
 
 class Calculator {
-    public:
-        int add(int a, int b) {
-            return a + b;
-        }
-
-        int subtract(int a, int b) {
-            return a - b;
-        }
-
-        int multiply(int a, int b) {
-            return a * b;
-        }
+public:
+    int add(int a, int b)      { return a + b; }
+    int subtract(int a, int b) { return a - b; }
+    int multiply(int a, int b) { return a * b; }
 };
 
 int main() {
 
-    // Function member pointer declare karo
-    // return_type (ClassName ::* pointerName)(parameters)
-    int (Calculator ::* funcPtr)(int, int);
+    int (Calculator::* op)(int, int);       // declare: return (Cls::*)(args)
 
-    Calculator calc;        // normal object
-    Calculator *calcPtr = &calc;   // object ka pointer
+    Calculator calc;
+    Calculator* calcPtr = &calc;
 
-    // add() function ka pointer
-    funcPtr = &Calculator :: add;
-    cout << "── Function Pointer ──"                  << endl;
-    cout << "Add      : " << (calc     .*  funcPtr)(10, 5) << endl; // 15
-    cout << "Add (ptr): " << (calcPtr  ->* funcPtr)(10, 5) << endl; // 15
+    op = &Calculator::add;
+    cout << (calc.*op)(10, 5) << endl;      // 15   (object + .*)
+    cout << (calcPtr->*op)(10, 5) << endl;  // 15   (pointer + ->*)
 
-    // subtract() function ka pointer
-    funcPtr = &Calculator :: subtract;
-    cout << "Subtract : " << (calc     .*  funcPtr)(10, 5) << endl; // 5
+    op = &Calculator::subtract;
+    cout << (calc.*op)(10, 5) << endl;      // 5
 
-    // multiply() function ka pointer
-    funcPtr = &Calculator :: multiply;
-    cout << "Multiply : " << (calc     .*  funcPtr)(10, 5) << endl; // 50
-
+    op = &Calculator::multiply;
+    cout << (calc.*op)(10, 5) << endl;      // 50
     return 0;
 }
 
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  PROGRAM 4 : Teeno Operators ek saath
-//              (Complete Example)
-// ─────────────────────────────────────────────────────────────────────────────
+// ┌───────────────────────────────────────────────────────────────────────────┐
+// │  PROGRAM 13.4 : all three operators together                              │
+// └───────────────────────────────────────────────────────────────────────────┘
 
 #include <iostream>
+#include <string>
 using namespace std;
 
 class Employee {
-    public:
-        string name;
-        string dept;
-        double salary;
-
-        void showInfo() {
-            cout << "Name   : " << name   << endl;
-            cout << "Dept   : " << dept   << endl;
-            cout << "Salary : " << salary << endl;
-        }
+public:
+    string name;
+    string dept;
+    double salary;
+    void showInfo() {
+        cout << "  " << name << " | " << dept << " | " << salary << endl;
+    }
 };
 
 int main() {
 
-    // Data member pointers  →  ::*
-    string Employee ::* namePtr   = &Employee :: name;
-    string Employee ::* deptPtr   = &Employee :: dept;
-    double Employee ::* salaryPtr = &Employee :: salary;
+    string Employee::* namePtr   = &Employee::name;      // ::*
+    double Employee::* salaryPtr = &Employee::salary;
+    void (Employee::* showPtr)() = &Employee::showInfo;  // ::* (function)
 
-    // Function member pointer  →  ::*
-    void (Employee ::* showPtr)() = &Employee :: showInfo;
+    Employee e1{"Dev", "IT", 75000};
+    Employee* ePtr = &e1;
 
-    // Normal object
-    Employee e1;
-    e1.name   = "Dev";
-    e1.dept   = "IT";
-    e1.salary = 75000.0;
+    cout << e1.*namePtr << " earns " << e1.*salaryPtr << endl;
+    // Dev earns 75000
+    ePtr->*salaryPtr += 5000;                            // ->* write
+    cout << ePtr->*namePtr << " now earns " << e1.salary << endl;
+    // Dev now earns 80000
 
-    // Pointer to object
-    Employee *ePtr = &e1;
-
-    cout << "── Using .* (object) ──"          << endl;
-    cout << "Name   : " << e1 .* namePtr        << endl;
-    cout << "Dept   : " << e1 .* deptPtr        << endl;
-    cout << "Salary : " << e1 .* salaryPtr      << endl;
-
-    cout << "\n── Using ->* (pointer) ──"       << endl;
-    cout << "Name   : " << ePtr ->* namePtr     << endl;
-    cout << "Dept   : " << ePtr ->* deptPtr     << endl;
-    cout << "Salary : " << ePtr ->* salaryPtr   << endl;
-
-    cout << "\n── Function via .* ──"           << endl;
-    (e1   .*  showPtr)();    // .* se function call
-
-    cout << "\n── Function via ->* ──"          << endl;
-    (ePtr ->* showPtr)();    // ->* se function call
-
+    (e1.*showPtr)();                        //   Dev | IT | 80000
+    (ePtr->*showPtr)();                     //   Dev | IT | 80000
     return 0;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  PROGRAM 5 : Real use → runtime par sort field chunna
-// ─────────────────────────────────────────────────────────────────────────────
 
-#include <iostream>
-#include <vector>
-#include <string>
+// ┌───────────────────────────────────────────────────────────────────────────┐
+// │  PROGRAM 13.5 : real use -> choose the sort field at run time             │
+// └───────────────────────────────────────────────────────────────────────────┘
+
 #include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
 using namespace std;
 
 struct Student {
@@ -350,52 +278,35 @@ struct Student {
     int    age;
 };
 
-// Kaunse member se sort karna hai → member pointer se batao
-void sortBy(vector<Student>& v, int Student::*field) {
+void sortBy(vector<Student>& v, int Student::* field) {     // which column?
     sort(v.begin(), v.end(), [field](const Student& a, const Student& b) {
         return a.*field < b.*field;
     });
 }
 
 void print(const vector<Student>& v) {
-    for (const auto& s : v)
-        cout << "  " << s.name << " (marks " << s.marks
-             << ", age " << s.age << ")\n";
+    for (const auto& s : v) cout << s.name << " ";
+    cout << endl;
 }
 
 int main() {
     vector<Student> cls = {{"Khushi", 82, 21}, {"Ankit", 91, 19},
                            {"Muskan", 76, 22}};
 
-    cout << "Sort by marks:\n";
     sortBy(cls, &Student::marks);
-    print(cls);
-
-    cout << "Sort by age:\n";
+    print(cls);                         // Muskan Khushi Ankit   (by marks)
     sortBy(cls, &Student::age);
-    print(cls);
+    print(cls);                         // Ankit Khushi Muskan   (by age)
     return 0;
 }
 
-/*
- *  Output:
- *        Sort by marks:
- *          Muskan (marks 76, age 22)
- *          Khushi (marks 82, age 21)
- *          Ankit (marks 91, age 19)
- *        Sort by age:
- *          Ankit (marks 91, age 19)
- *          Khushi (marks 82, age 21)
- *          Muskan (marks 76, age 22)
- */
 
+// ┌───────────────────────────────────────────────────────────────────────────┐
+// │  PROGRAM 13.6 : the bracket rule + std::invoke / std::mem_fn              │
+// └───────────────────────────────────────────────────────────────────────────┘
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  PROGRAM 6 : Brackets ka rule + std::invoke / mem_fn
-// ─────────────────────────────────────────────────────────────────────────────
-
-#include <iostream>
 #include <functional>
+#include <iostream>
 using namespace std;
 
 class Player {
@@ -410,33 +321,21 @@ int main() {
     Player p;
     Player* pp = &p;
 
-    void (Player::*act)(int) = &Player::boost;
-    void (Player::*disp)() const = &Player::show;
+    void (Player::* act)(int) = &Player::boost;
+    void (Player::* disp)() const = &Player::show;      // const method
 
-    // p.*act(5);              ✘ error: () pehle chalega
-    (p.*act)(5);               // ✔
-    (pp->*act)(5);             // ✔
-    (p.*disp)();
+    // p.*act(5);                ✘ error: () runs before .*
+    (p.*act)(5);                 // ✔
+    (pp->*act)(5);               // ✔
+    (p.*disp)();                 //   score = 20
 
-    // Modern tarike
-    invoke(act, p, 100);                  // C++17
+    invoke(act, p, 100);         // C++17: no brackets puzzle
     auto showFn = mem_fn(&Player::show);
-    showFn(p);
+    showFn(p);                   //   score = 120
 
-    // Data member pointer bhi invoke ho sakta hai
-    cout << "  invoke(&Player::score, p) = "
-         << invoke(&Player::score, p) << endl;
+    cout << "  " << invoke(&Player::score, p) << endl;  //   120
 
-    int Player::*none = nullptr;          // khaali member pointer
-    cout << "  none null? " << (none == nullptr ? "haan" : "nahi")
-         << endl;
+    int Player::* none = nullptr;                       // empty member ptr
+    cout << "  " << (none == nullptr ? "empty" : "set") << endl;  //   empty
     return 0;
 }
-
-/*
- *  Output:
- *          score = 20
- *          score = 120
- *          invoke(&Player::score, p) = 120
- *          none null? haan
- */

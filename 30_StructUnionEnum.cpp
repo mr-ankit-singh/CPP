@@ -27,10 +27,10 @@
  *            float       marks = 0;    // default member value
  *        };
  *
- *        Student s1;                     // members default
+ *        Student s1;                         // members default
  *        Student s2 = {"Shivani", 1, 88.5};  // aggregate init
- *        Student s3{"Muskan", 2};         // marks = 0
- *        s1.name = "Dev";              // dot se access
+ *        Student s3{"Muskan", 2};            // marks = 0
+ *        s1.name = "Dev";                    // dot se access
  *
  *  ✔ C++ struct mein functions, constructors bhi ho sakte hain
  *  ✔ struct vs class → sirf DEFAULT access ka farak

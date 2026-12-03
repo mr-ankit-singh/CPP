@@ -114,8 +114,8 @@
  * ╚═══════════════════════════════════════════════════════════════════════════╝
  *
  *  ✔ Compiler har overload ko ALAG internal naam deta hai:
- *        int  add(int, int)        →  _Z3addii
- *        double add(double, double)→  _Z3adddd
+ *        int    add(int, int)        →  _Z3addii
+ *        double add(double, double)  →  _Z3adddd
  *  ✔ Isliye linker confuse nahi hota
  *  ✔ C mein mangling nahi hoti → C function C++ se call karne ke
  *    liye:  extern "C" void cFunction();

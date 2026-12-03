@@ -3,99 +3,251 @@
  * ║                              POINTERS IN C++                              ║
  * ╚═══════════════════════════════════════════════════════════════════════════╝
  *
- *  Pointer kya hai?
+ *  First: what is a memory address?
  *  ────────────────────────────────────────────────────────────────────────────
- *  ✔ Ek variable jo kisi dusre variable ka ADDRESS rakhta hai
- *  ✔ Address ke through original value padh / badal sakte ho
+ *  ✔ RAM is like a very long street of small boxes (1 byte each).
+ *    Every box has a house number = its ADDRESS.
+ *  ✔ Jab tum  int x = 10;  likhte ho, compiler 4 boxes reserve karta hai
+ *    aur unme 10 rakh deta hai. x us jagah ka NAAM hai.
+ *
+ *        address:   1000  1001  1002  1003  1004 ...
+ *                  ┌─────┬─────┬─────┬─────┬─────┐
+ *        memory:   │       x = 10          │ ... │
+ *                  └─────┴─────┴─────┴─────┴─────┘
+ *
+ *
+ * ╔═══════════════════════════════════════════════════════════════════════════╗
+ * ║   1)  WHAT IS A POINTER?                                                  ║
+ * ╚═══════════════════════════════════════════════════════════════════════════╝
+ *
+ *  ✔ Definition: a pointer is a variable that stores the ADDRESS of
+ *    another variable (not the value itself).
+ *  ✔ Simple words me: pointer ek "chit" hai jisme kisi ghar ka address
+ *    likha hai. Chit se tum us ghar tak pahunch ke andar ka saamaan
+ *    dekh bhi sakte ho aur badal bhi sakte ho.
+ *
+ *  Syntax:
+ *        type* name = &variable;
+ *        int*  p    = &x;          // p stores the address of x
  *
  *        int  x = 10;
  *        int* p = &x;
  *
- *           x                     p
- *        ┌──────┐              ┌──────┐
- *        │  10  │ ◄──────────  │ 1000 │
- *        └──────┘              └──────┘
- *        addr 1000             addr 2000
+ *              x                          p
+ *          ┌────────┐                ┌────────┐
+ *          │   10   │ ◄───────────── │  1000  │  ← p ke andar x ka
+ *          └────────┘                └────────┘    ADDRESS hai
+ *          address 1000              address 2000
+ *                                    (p ka apna address)
  *
- *   OPERATOR   NAAM          KAAM
- *   ─────────  ────────────  ──────────────────────────────
- *   &x         address-of    x ka address do
- *   *p         dereference   p jis address par hai, wahan
- *                            ki value
+ *  The two operators
+ *  ────────────────────────────────────────────────────────────────────────────
+ *   OPERATOR  NAME          EASY MEANING                    EXAMPLE
+ *   ────────  ────────────  ──────────────────────────────  ─────────────
+ *   &x        address-of    "give me the address of x"      &x  → 1000
+ *   *p        dereference   "go to the address in p and     *p  → 10
+ *                           use the value there"
  *
- *
- * ╔═══════════════════════════════════════════════════════════════════════════╗
- * ║   1)  DECLARE  &  INITIALIZE                                              ║
- * ╚═══════════════════════════════════════════════════════════════════════════╝
- *
- *        int*    p = &x;          // int ka pointer
- *        double* d = &y;
- *        int*    q = nullptr;     // kahin point nahi (C++11) ✔
- *
- *  ⚠ int* a, b;   → sirf a pointer hai, b normal int!
- *  ⚠ Uninitialized pointer = "wild pointer" → crash
- *  ✔ NULL / 0 ki jagah hamesha nullptr likho
- *  ✔ Pointer size type par depend nahi:  64-bit = 8 byte
+ *  ⚠ The * sign has TWO jobs — confuse mat hona:
+ *        int* p = &x;      ← in a DECLARATION: "p is a pointer"
+ *        *p = 25;          ← in an EXPRESSION: "the value p points to"
  *
  *
  * ╔═══════════════════════════════════════════════════════════════════════════╗
- * ║   2)  POINTER ARITHMETIC                                                  ║
+ * ║   2)  DECLARE  &  INITIALIZE                                              ║
  * ╚═══════════════════════════════════════════════════════════════════════════╝
  *
- *  ✔ p + 1  → agle ELEMENT par (sizeof(type) bytes aage)
- *        int* p  → +4 bytes     double* p → +8 bytes
- *  ✔ Allowed:  p++, p--, p + n, p - n, p2 - p1 (gap), compare
- *  ⚠ NOT allowed: p1 + p2, p * 2
- *  ✔ arr[i]  ==  *(arr + i)
+ *  Syntax:
+ *        int*    p = &x;          // pointer to int
+ *        double* d = &y;          // pointer to double
+ *        int*    q = nullptr;     // points nowhere (C++11) ✔
+ *
+ *  ✔ Pointer ka TYPE batata hai ki address par KIS type ki value hai
+ *    (int* → wahan int milega). Isliye double* me int ka address nahi
+ *    daal sakte.
+ *  ✔ Pointer ka SIZE type pe depend nahi karta: sirf address store hota
+ *    hai → 64-bit system par hamesha 8 bytes
+ *
+ *  ⚠ Common mistakes
+ *  ────────────────────────────────────────────────────────────────────────────
+ *  ✔ int* a, b;   → sirf a pointer hai, b normal int hai!
+ *    (safer: ek line me ek pointer declare karo)
+ *  ✔ int* p;  *p = 5;   → "wild pointer": p me koi random address hai,
+ *    likhne se crash / memory corruption. Hamesha initialize karo.
+ *  ✔ NULL / 0 ki jagah hamesha nullptr likho (type-safe hai)
  *
  *
  * ╔═══════════════════════════════════════════════════════════════════════════╗
- * ║   3)  const AUR POINTER  (padho RIGHT se LEFT)                            ║
+ * ║   3)  NULLPTR  —  "points to nothing"                                     ║
  * ╚═══════════════════════════════════════════════════════════════════════════╝
  *
- *   DECLARATION           VALUE BADLO?  POINTER BADLO?
- *   ────────────────────  ────────────  ──────────────
- *   int* p                HAAN          HAAN
- *   const int* p          NAHI          HAAN   (pointer to const)
- *   int* const p          HAAN          NAHI   (const pointer)
- *   const int* const p    NAHI          NAHI
+ *  ✔ Definition: nullptr is a special value meaning "this pointer does
+ *    not point to any object right now".
+ *  ✔ *nullptr karna = crash (undefined behaviour). Isliye dereference
+ *    se pehle check karo:
+ *
+ *        if (p != nullptr) { use *p }       // or simply:  if (p)
  *
  *
  * ╔═══════════════════════════════════════════════════════════════════════════╗
- * ║   4)  SPECIAL POINTERS                                                    ║
+ * ║   4)  POINTER ARITHMETIC                                                  ║
  * ╚═══════════════════════════════════════════════════════════════════════════╝
  *
- *   TYPE             MATLAB
- *   ───────────────  ───────────────────────────────────────────
- *   nullptr          kahin point nahi karta
- *   void*            kisi bhi type ka address (cast karke use)
- *   int**            pointer to pointer (double pointer)
- *   Wild pointer     initialize hi nahi kiya
- *   Dangling pointer jis memory ko point karta tha wo free ho gayi
- *   Function pointer 22 file dekho
- *   Smart pointer    42 file dekho (modern C++ ✔)
+ *  ✔ Definition: adding n to a pointer moves it n ELEMENTS forward
+ *    (not n bytes). The compiler multiplies by sizeof(type) for you.
+ *
+ *        int arr[4] = {10, 20, 30, 40};      // int = 4 bytes
+ *        int* p = arr;
+ *
+ *        address:  1000      1004      1008      1012      1016
+ *                 ┌─────────┬─────────┬─────────┬─────────┐
+ *                 │   10    │   20    │   30    │   40    │
+ *                 └─────────┴─────────┴─────────┴─────────┘
+ *                   ▲         ▲         ▲                   ▲
+ *                   p        p+1       p+2               p+4 = "end"
+ *                                                     (one PAST the last
+ *                                                      — don't read it)
+ *
+ *   OPERATION      ALLOWED?   MEANING
+ *   ─────────────  ─────────  ─────────────────────────────────────────
+ *   p + n, p - n   ✔          move n elements forward / back
+ *   p++, p--       ✔          next / previous element
+ *   p2 - p1        ✔          how many elements between them
+ *   p1 < p2, ==    ✔          compare positions (same array only)
+ *   p1 + p2        ✘          adding two addresses makes no sense
+ *   p * 2, p / 2   ✘          not allowed
+ *
+ *  ✔ Golden rule:   arr[i]  ==  *(arr + i)
+ *    Array indexing andar se pointer arithmetic hi hai!
  *
  *
  * ╔═══════════════════════════════════════════════════════════════════════════╗
- * ║   5)  POINTER  &  FUNCTION                                                ║
+ * ║   5)  POINTERS AND ARRAYS  —  "array decay"                               ║
  * ╚═══════════════════════════════════════════════════════════════════════════╝
  *
- *  ✔ Pass by pointer → function original badal sakta hai
- *        void inc(int* p) { (*p)++; }    inc(&x);
- *  ⚠ Local variable ka address RETURN mat karo → dangling
+ *  ✔ Definition: when you use an array's name in most expressions, it
+ *    turns into a pointer to its FIRST element. This is called "decay".
+ *
+ *        int arr[5];
+ *        int* p = arr;          // same as  int* p = &arr[0];
+ *
+ *  ⚠ Decay ka side effect: function me array bhejo to sirf POINTER
+ *    jaata hai, size kho jaata hai:
+ *        void f(int a[])  ≡  void f(int* a)
+ *        sizeof(a) inside f = 8 (pointer size), NOT the array size!
+ *    Isliye size alag se bhejo, ya std::array / vector / span use karo.
  *
  *
  * ╔═══════════════════════════════════════════════════════════════════════════╗
- * ║   6)  POINTER TO STRUCT / OBJECT  ( -> )                                  ║
+ * ║   6)  CONST AND POINTERS  —  read RIGHT to LEFT                           ║
  * ╚═══════════════════════════════════════════════════════════════════════════╝
  *
+ *  Syntax (4 combinations):
+ *        int*             p;   // pointer to int
+ *        const int*       p;   // pointer to CONST int
+ *        int* const       p;   // CONST pointer to int
+ *        const int* const p;   // const pointer to const int
+ *
+ *  ✔ Trick: declaration ko right se left padho:
+ *        const int* p        →  "p is a pointer to an int that is const"
+ *        int* const p        →  "p is a const pointer to an int"
+ *  ✔ Ya simple rule:  const  * ke LEFT me → VALUE locked
+ *                     const  * ke RIGHT me → POINTER (address) locked
+ *
+ *   DECLARATION           CHANGE VALUE (*p = 5)?   CHANGE POINTER (p = &b)?
+ *   ────────────────────  ───────────────────────  ────────────────────────
+ *   int* p                ✔                        ✔
+ *   const int* p          ✘                        ✔
+ *   int* const p          ✔                        ✘
+ *   const int* const p    ✘                        ✘
+ *
+ *  ✔ Function parameters me  const T*  use karo jab sirf PADHNA hai
+ *
+ *
+ * ╔═══════════════════════════════════════════════════════════════════════════╗
+ * ║   7)  SPECIAL KINDS OF POINTERS                                           ║
+ * ╚═══════════════════════════════════════════════════════════════════════════╝
+ *
+ *   KIND               EASY DEFINITION                             SAFE?
+ *   ─────────────────  ───────────────────────────────────────     ──────────
+ *   null pointer       points to nothing (nullptr)                 ✔ if checked
+ *   wild pointer       never initialized, random address           ✘ crash
+ *   dangling pointer   points to memory that is already gone       ✘ crash
+ *                      (freed / out of scope)   
+ *   void*              can hold ANY type's address, but you        ⚠ careful
+ *                      must cast it back before use   
+ *   int** (double)     a pointer that stores the address of        ✔
+ *                      another pointer   
+ *   function pointer   stores a function's address → file 22       ✔
+ *   smart pointer      owns heap memory,frees it itself → file 42  ✔✔ best
+ *                      
+ *
+ *  Dangling pointer picture
+ *  ────────────────────────────────────────────────────────────────────────────
+ *        int* bad() { int x = 5; return &x; }
+ *
+ *        inside bad():   x ┌───┐ ◄── &x
+ *                          │ 5 │
+ *                          └───┘
+ *        after return:   x is DESTROYED, but the caller still holds
+ *                        the old address → reading it = garbage / crash
+ *
+ *
+ * ╔═══════════════════════════════════════════════════════════════════════════╗
+ * ║   8)  POINTER TO POINTER  (int**)                                         ║
+ * ╚═══════════════════════════════════════════════════════════════════════════╝
+ *
+ *  ✔ Definition: a pointer that stores the address of another pointer.
+ *  ✔ Kab chahiye? Jab function ko caller ka POINTER khud badalna ho
+ *    (C-style APIs, 2D dynamic arrays).
+ *
+ *        int x = 5;   int* p = &x;   int** pp = &p;
+ *
+ *          pp ──────► p ──────► x
+ *        ┌──────┐   ┌──────┐   ┌──────┐
+ *        │ 2000 │   │ 1000 │   │  5   │
+ *        └──────┘   └──────┘   └──────┘
+ *        addr 3000  addr 2000  addr 1000
+ *
+ *        *pp  = p (address 1000)        **pp = x (value 5)
+ *
+ *
+ * ╔═══════════════════════════════════════════════════════════════════════════╗
+ * ║   9)  POINTERS WITH FUNCTIONS AND STRUCTS                                 ║
+ * ╚═══════════════════════════════════════════════════════════════════════════╝
+ *
+ *  Pass by pointer — function can change the caller's variable:
+ *        void inc(int* p) { (*p)++; }        // call:  inc(&x);
+ *
+ *  Arrow operator — reach a member through a pointer:
  *        Student* sp = &s;
- *        sp->name     ==   (*sp).name
+ *        sp->name        // same as  (*sp).name
+ *
+ *  ✔ (*sp).name me brackets zaroori hain, kyunki . ka priority * se
+ *    zyada hai. Isliye -> banaya gaya — chhota aur clear.
+ *
+ *
+ * ╔═══════════════════════════════════════════════════════════════════════════╗
+ * ║   10)  POINTER vs REFERENCE  (preview of file 27)                         ║
+ * ╚═══════════════════════════════════════════════════════════════════════════╝
+ *
+ *   POINTER (int* p)                    REFERENCE (int& r)
+ *   ──────────────────────────────────  ──────────────────────────────────
+ *   stores an address                   is just another NAME for x
+ *   can be nullptr                      must refer to something
+ *   can point somewhere else later      bound once, forever
+ *   use *p to reach the value           use r directly
+ *   needed for: optional / re-pointing  preferred for function params
+ *   / arrays / heap / C APIs
+ *
+ *  ✔ Modern C++ advice: references for parameters, smart pointers for
+ *    owning heap memory, raw pointers only for "non-owning, may be
+ *    null" situations
  */
 
 
 // ┌───────────────────────────────────────────────────────────────────────────┐
-// │  PROGRAM 26.1 : & aur * basics                                            │
+// │  PROGRAM 26.1 : & and * basics                                            │
 // └───────────────────────────────────────────────────────────────────────────┘
 
 #include <iostream>
@@ -104,31 +256,20 @@ using namespace std;
 int main() {
 
     int  x = 10;
-    int* p = &x;                       // p mein x ka address
+    int* p = &x;                       // p stores the address of x
 
-    cout << "x        = " << x  << endl;
-    cout << "&x       = " << &x << endl;
-    cout << "p        = " << p  << "   (same address)\n";
-    cout << "*p       = " << *p << "   (value via pointer)\n";
-    cout << "&p       = " << &p << "   (pointer ka apna address)\n";
+    cout << "x  = " << x  << endl;     // x  = 10
+    cout << "&x = " << &x << endl;     // &x = 0x5ffe9c   (address varies)
+    cout << "p  = " << p  << endl;     // p  = 0x5ffe9c   (same address)
+    cout << "*p = " << *p << endl;     // *p = 10         (value via p)
+    cout << "&p = " << &p << endl;     // &p = 0x5ffe90   (p's OWN address)
 
-    *p = 25;                           // pointer se x badla
-    cout << "*p = 25 ke baad x = " << x << endl;
+    *p = 25;                           // change x THROUGH the pointer
+    cout << "after *p = 25, x = " << x << endl;     // after *p = 25, x = 25
 
-    cout << "sizeof(p) = " << sizeof(p) << " bytes\n";
+    cout << "sizeof(p) = " << sizeof(p) << " bytes" << endl;   // 8 bytes
     return 0;
 }
-
-/*
- *  Output (address alag honge):
- *        x        = 10
- *        &x       = 0x5ffe9c
- *        p        = 0x5ffe9c   (same address)
- *        *p       = 10   (value via pointer)
- *        &p       = 0x5ffe90   (pointer ka apna address)
- *        *p = 25 ke baad x = 25
- *        sizeof(p) = 8 bytes
- */
 
 
 // ┌───────────────────────────────────────────────────────────────────────────┐
@@ -139,8 +280,8 @@ int main() {
 using namespace std;
 
 void show(int* p) {
-    if (p == nullptr) {                // ya  if (!p)
-        cout << "pointer null hai, skip\n";
+    if (p == nullptr) {                // or simply:  if (!p)
+        cout << "null pointer, skipping" << endl;
         return;
     }
     cout << "value = " << *p << endl;
@@ -148,30 +289,23 @@ void show(int* p) {
 
 int main() {
 
-    int  a = 42;
+    int  a  = 42;
     int* p1 = &a;
     int* p2 = nullptr;
 
-    show(p1);
-    show(p2);                          // *nullptr = crash, check bachata
+    show(p1);                          // value = 42
+    show(p2);                          // null pointer, skipping
 
-    // ⚠ int* a, b;  → b pointer NAHI hai
+    // ⚠ int* m, n;  → n is NOT a pointer
     int *m, n;
-    (void)m;                           // unused warning hatane ke liye
-    cout << "sizeof(n) = " << sizeof(n) << "  (int, pointer nahi)\n";
+    (void)m;                           // avoid "unused" warning
+    cout << "sizeof(n) = " << sizeof(n) << " (an int)" << endl;   // 4
     return 0;
 }
 
-/*
- *  Output:
- *        value = 42
- *        pointer null hai, skip
- *        sizeof(n) = 4  (int, pointer nahi)
- */
-
 
 // ┌───────────────────────────────────────────────────────────────────────────┐
-// │  PROGRAM 26.3 : Pointer arithmetic + array                                │
+// │  PROGRAM 26.3 : pointer arithmetic + arrays                               │
 // └───────────────────────────────────────────────────────────────────────────┘
 
 #include <iostream>
@@ -180,55 +314,72 @@ using namespace std;
 int main() {
 
     int arr[] = {10, 20, 30, 40, 50};
-    int* p = arr;                         // = &arr[0]
+    int* p = arr;                         // same as &arr[0]
 
-    cout << "*p       = " << *p       << endl;
-    cout << "*(p + 2) = " << *(p + 2) << "   (= arr[2])\n";
+    cout << *p << endl;                   // 10
+    cout << *(p + 2) << endl;             // 30   (same as arr[2])
 
-    p++;                                  // agla element
-    cout << "p++ → *p = " << *p << endl;
+    p++;                                  // move to the next element
+    cout << *p << endl;                   // 20
 
-    int* end = arr + 5;                   // aakhri ke BAAD
-    cout << "end - arr = " << end - arr << "  elements\n";
+    int* end = arr + 5;                   // one PAST the last element
+    cout << end - arr << " elements" << endl;     // 5 elements
 
-    // Pointer se loop
-    cout << "loop     : ";
     for (int* q = arr; q != end; ++q) cout << *q << " ";
-    cout << endl;
+    cout << endl;                         // 10 20 30 40 50
 
     double d[2];
-    cout << "int* +1 → "
-         << (char*)(arr + 1) - (char*)arr << " bytes aage\n";
-    cout << "double* +1 → "
-         << (char*)(d + 1) - (char*)d << " bytes aage\n";
-
+    cout << "int*    + 1 moves "
+         << (char*)(arr + 1) - (char*)arr << " bytes" << endl;   // 4 bytes
+    cout << "double* + 1 moves "
+         << (char*)(d + 1) - (char*)d << " bytes" << endl;       // 8 bytes
     return 0;
 }
 
-/*
- *  Output:
- *        *p       = 10
- *        *(p + 2) = 30   (= arr[2])
- *        p++ → *p = 20
- *        end - arr = 5  elements
- *        loop     : 10 20 30 40 50
- *        int* +1 → 4 bytes aage
- *        double* +1 → 8 bytes aage
- */
-
 
 // ┌───────────────────────────────────────────────────────────────────────────┐
-// │  PROGRAM 26.4 : Pass by pointer → swap                                    │
+// │  PROGRAM 26.4 : array decay -> the size is lost in a function             │
 // └───────────────────────────────────────────────────────────────────────────┘
 
 #include <iostream>
 using namespace std;
 
-void swapByValue(int a, int b)     { int t = a; a = b; b = t; }
-void swapByPointer(int* a, int* b) { int t = *a; *a = *b; *b = t; }
+void printSize(int a[]) {                 // really:  int* a
+    cout << "inside function: " << sizeof(a) << " bytes" << endl;
+}
 
-// Kai values "return" karna → output parameters
-void minMax(const int arr[], int n, int* mn, int* mx) {
+void printAll(const int* a, int n) {      // ✔ pass the size separately
+    for (int i = 0; i < n; i++) cout << a[i] << " ";
+    cout << endl;
+}
+
+int main() {
+    int arr[5] = {1, 2, 3, 4, 5};
+    cout << "in main: " << sizeof(arr) << " bytes" << endl;
+    // in main: 20 bytes
+    printSize(arr);                       // inside function: 8 bytes
+    printAll(arr, 5);                     // 1 2 3 4 5
+    return 0;
+}
+// (g++ even warns: 'sizeof' on array function parameter will return
+//  size of 'int*')
+
+
+// ┌───────────────────────────────────────────────────────────────────────────┐
+// │  PROGRAM 26.5 : pass by pointer -> swap + "returning" two values          │
+// └───────────────────────────────────────────────────────────────────────────┘
+
+#include <iostream>
+using namespace std;
+
+void swapByValue(int a, int b) {          // gets COPIES
+    int t = a; a = b; b = t;
+}
+void swapByPointer(int* a, int* b) {      // gets ADDRESSES
+    int t = *a; *a = *b; *b = t;
+}
+
+void minMax(const int arr[], int n, int* mn, int* mx) {   // output params
     *mn = *mx = arr[0];
     for (int i = 1; i < n; ++i) {
         if (arr[i] < *mn) *mn = arr[i];
@@ -240,28 +391,20 @@ int main() {
 
     int x = 1, y = 2;
     swapByValue(x, y);
-    cout << "by value   : x=" << x << " y=" << y << "  (nahi badla)\n";
+    cout << "by value  : x=" << x << " y=" << y << endl;   // x=1 y=2 (same)
     swapByPointer(&x, &y);
-    cout << "by pointer : x=" << x << " y=" << y << "  (badal gaya)\n";
+    cout << "by pointer: x=" << x << " y=" << y << endl;   // x=2 y=1 (swapped)
 
     int a[] = {4, 9, 1, 7};
     int lo, hi;
     minMax(a, 4, &lo, &hi);
-    cout << "min=" << lo << " max=" << hi << endl;
-
+    cout << "min=" << lo << " max=" << hi << endl;         // min=1 max=9
     return 0;
 }
 
-/*
- *  Output:
- *        by value   : x=1 y=2  (nahi badla)
- *        by pointer : x=2 y=1  (badal gaya)
- *        min=1 max=9
- */
-
 
 // ┌───────────────────────────────────────────────────────────────────────────┐
-// │  PROGRAM 26.5 : const + pointer (4 combinations)                          │
+// │  PROGRAM 26.6 : const + pointer (the 4 combinations)                      │
 // └───────────────────────────────────────────────────────────────────────────┘
 
 #include <iostream>
@@ -271,43 +414,35 @@ int main() {
 
     int a = 1, b = 2;
 
-    const int* p1 = &a;      // value const
-    // *p1 = 5;              ✘ error
-    p1 = &b;                 // ✔ pointer badal sakte
-    cout << "const int* p1     → *p1 = " << *p1 << endl;
+    const int* p1 = &a;      // value locked
+    // *p1 = 5;              ✘ error: value is const
+    p1 = &b;                 // ✔ pointer can move
+    cout << "*p1 = " << *p1 << endl;        // *p1 = 2
 
-    int* const p2 = &a;      // pointer const
-    *p2 = 10;                // ✔ value badal sakte
-    // p2 = &b;              ✘ error
-    cout << "int* const p2     → a   = " << a << endl;
+    int* const p2 = &a;      // pointer locked
+    *p2 = 10;                // ✔ value can change
+    // p2 = &b;              ✘ error: pointer is const
+    cout << "a = " << a << endl;            // a = 10
 
-    const int* const p3 = &b;
-    // *p3 = 1; p3 = &a;     ✘ dono error
-    cout << "const int* const  → *p3 = " << *p3 << endl;
-
+    const int* const p3 = &b;               // both locked
+    // *p3 = 1;  p3 = &a;    ✘ both errors
+    cout << "*p3 = " << *p3 << endl;        // *p3 = 2
     return 0;
 }
-
-/*
- *  Output:
- *        const int* p1     → *p1 = 2
- *        int* const p2     → a   = 10
- *        const int* const  → *p3 = 2
- *
- *  ✔ Trick: '*' ke LEFT const → value const
- *           '*' ke RIGHT const → pointer const
- */
+// ✔ const LEFT of *  → value locked
+//   const RIGHT of * → pointer locked
 
 
 // ┌───────────────────────────────────────────────────────────────────────────┐
-// │  PROGRAM 26.6 : Pointer to pointer (int**)                                │
+// │  PROGRAM 26.7 : pointer to pointer (int**)                                │
 // └───────────────────────────────────────────────────────────────────────────┘
 
 #include <iostream>
 using namespace std;
 
-// Pointer ko hi function mein badalna ho → pointer ka pointer
-void pointTo(int** pp, int* target) { *pp = target; }
+void pointTo(int** pp, int* target) {   // change the CALLER's pointer
+    *pp = target;
+}
 
 int main() {
 
@@ -315,69 +450,48 @@ int main() {
     int*  p  = &x;
     int** pp = &p;
 
-    cout << "x     = " << x    << endl;
-    cout << "*p    = " << *p   << endl;
-    cout << "**pp  = " << **pp << endl;
+    cout << x << " " << *p << " " << **pp << endl;     // 5 5 5
 
-    **pp = 50;
-    cout << "**pp = 50 → x = " << x << endl;
+    **pp = 50;                          // pp → p → x
+    cout << "x = " << x << endl;        // x = 50
 
     int y = 99;
-    pointTo(&p, &y);
-    cout << "pointTo ke baad *p = " << *p << endl;
-
+    pointTo(&p, &y);                    // now p points to y
+    cout << "*p = " << *p << endl;      // *p = 99
     return 0;
 }
 
-/*
- *  Output:
- *        x     = 5
- *        *p    = 5
- *        **pp  = 5
- *        **pp = 50 → x = 50
- *        pointTo ke baad *p = 99
- *
- *        pp ──► p ──► x
- */
-
 
 // ┌───────────────────────────────────────────────────────────────────────────┐
-// │  PROGRAM 26.7 : void* (generic pointer)                                   │
+// │  PROGRAM 26.8 : void* (generic pointer)                                   │
 // └───────────────────────────────────────────────────────────────────────────┘
 
 #include <iostream>
 using namespace std;
 
 void printAny(void* data, char type) {
-    switch (type) {                   // type khud batana padta hai
-        case 'i': cout << *static_cast<int*>(data)    << endl; break;
+    switch (type) {                   // YOU must remember the real type
+        case 'i': cout << *static_cast<int*>(data) << endl; break;
         case 'd': cout << *static_cast<double*>(data) << endl; break;
-        case 'c': cout << *static_cast<char*>(data)   << endl; break;
+        case 'c': cout << *static_cast<char*>(data) << endl; break;
     }
 }
 
 int main() {
 
     int i = 7; double d = 3.5; char c = 'Z';
-    printAny(&i, 'i');
-    printAny(&d, 'd');
-    printAny(&c, 'c');
+    printAny(&i, 'i');                // 7
+    printAny(&d, 'd');                // 3.5
+    printAny(&c, 'c');                // Z
 
-    // ⚠ void* ko dereference nahi kar sakte, arithmetic bhi nahi
-    // ✔ Modern C++ mein templates / std::any / std::variant better
+    // ⚠ a void* can't be dereferenced or used in arithmetic directly
+    // ✔ modern C++: templates / std::variant / std::any are safer
     return 0;
 }
 
-/*
- *  Output:
- *        7
- *        3.5
- *        Z
- */
-
 
 // ┌───────────────────────────────────────────────────────────────────────────┐
-// │  PROGRAM 26.8 : Pointer to struct  ( -> )                                 │
+// │  PROGRAM 26.9 : pointer to struct  ( -> )                                 │
 // └───────────────────────────────────────────────────────────────────────────┘
 
 #include <iostream>
@@ -390,7 +504,7 @@ struct Student {
 };
 
 void addBonus(Student* s, int bonus) {
-    s->marks += bonus;                 // (*s).marks += bonus
+    s->marks += bonus;                 // same as (*s).marks += bonus
 }
 
 int main() {
@@ -398,62 +512,76 @@ int main() {
     Student s{"Khushi", 80};
     Student* sp = &s;
 
-    cout << sp->name << " : " << (*sp).marks << endl;
+    cout << sp->name << " : " << (*sp).marks << endl;  // Khushi : 80
     addBonus(sp, 5);
-    cout << "bonus ke baad : " << s.marks << endl;
+    cout << "after bonus: " << s.marks << endl;        // after bonus: 85
 
-    // Array of structs + pointer
     Student list[] = {{"A", 50}, {"B", 70}, {"C", 90}};
     for (Student* p = list; p != list + 3; ++p)
         cout << p->name << "=" << p->marks << " ";
-    cout << endl;
-
+    cout << endl;                                      // A=50 B=70 C=90
     return 0;
 }
 
-/*
- *  Output:
- *        Khushi : 80
- *        bonus ke baad : 85
- *        A=50 B=70 C=90
- */
-
 
 // ┌───────────────────────────────────────────────────────────────────────────┐
-// │  PROGRAM 26.9 : ⚠ Dangling pointer (galti samjho)                         │
+// │  PROGRAM 26.10 : dangling pointer -> the mistake and the fixes            │
 // └───────────────────────────────────────────────────────────────────────────┘
 
 #include <iostream>
 using namespace std;
 
-// ✘ GALAT: local variable ka address return
-// int* bad() { int x = 5; return &x; }   ← x function ke baad mar gaya
+// ✘ WRONG: returns the address of a local that dies at return
+// int* bad() { int x = 5; return &x; }
 
-// ✔ SAHI 1: value return karo
-int good() { int x = 5; return x; }
+int good() { int x = 5; return x; }          // ✔ fix 1: return the VALUE
 
-// ✔ SAHI 2: static local (program bhar zinda rehta hai)
-int* counter() { static int c = 0; ++c; return &c; }
+int* counter() {                             // ✔ fix 2: static local
+    static int c = 0;                        //   (lives for the whole
+    ++c;                                     //    program)
+    return &c;
+}
 
 int main() {
 
-    cout << "good()      = " << good() << endl;
+    cout << "good() = " << good() << endl;       // good() = 5
     counter();
     int* c = counter();
-    cout << "*counter()  = " << *c << endl;
+    cout << "*counter() = " << *c << endl;       // *counter() = 2
 
-    // Heap memory delete ke baad bhi dangling
-    int* h = new int(10);
-    delete h;
-    h = nullptr;                       // ✔ delete ke baad null karo
-    cout << "h null hai? " << (h == nullptr ? "haan" : "nahi") << endl;
-
+    int* h = new int(10);                        // heap memory
+    delete h;                                    // memory gone ...
+    h = nullptr;                                 // ✔ ... so reset the pointer
+    cout << (h == nullptr ? "h is safe (null)" : "h dangles") << endl;
+    // h is safe (null)
     return 0;
 }
 
-/*
- *  Output:
- *        good()      = 5
- *        *counter()  = 2
- *        h null hai? haan
- */
+
+// ┌───────────────────────────────────────────────────────────────────────────┐
+// │  PROGRAM 26.11 : pointer vs reference side by side                        │
+// └───────────────────────────────────────────────────────────────────────────┘
+
+#include <iostream>
+using namespace std;
+
+void incPtr(int* p) { if (p) (*p)++; }       // may be null → check
+void incRef(int& r) { r++; }                 // always valid, cleaner
+
+int main() {
+    int x = 1;
+
+    incPtr(&x);                              // must pass the ADDRESS
+    incRef(x);                               // pass x itself
+    cout << "x = " << x << endl;             // x = 3
+
+    int y = 100;
+    int* p = &x;
+    p = &y;                                  // ✔ a pointer can re-point
+    int& r = x;
+    r = y;                                   // ⚠ this COPIES y into x,
+                                             //   r still refers to x
+    cout << "*p = " << *p << ", x = " << x << endl;     // *p = 100, x = 100
+    incPtr(nullptr);                         // safe: the check skips it
+    return 0;
+}
