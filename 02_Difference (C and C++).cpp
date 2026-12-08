@@ -71,8 +71,7 @@
  *  ✔ Yeh compilation se pehle run hoti hai (pre = pehle)
  *  ✔ C++ ko highly portable banati hai
  *    → ek machine ka program doosri machine pe chal sakta hai
- *  ✔ Compilation ke time ek duplicate image banta hai
- *    original program ka
+ *  ✔ Compilation ke time ek duplicate image banta hai original program ka
  *  ✔ Main function se pehle likhi jaati hai (usually)
  *    lekin zaroorat pade toh baad mein bhi likh sakte hain
  *  ✔ Semicolon ( ; ) se TERMINATE nahi hoti ← important!

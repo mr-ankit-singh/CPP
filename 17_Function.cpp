@@ -58,7 +58,7 @@
  *
  *  Call:
  *  ────────────────────────────────────────────────────────────────────────────
- *        function_name(arguments);      // void function
+ *        function_name(arguments);              // void function
  *        variable = function_name(arguments);   // return wala
  *
  *

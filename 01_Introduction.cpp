@@ -202,13 +202,13 @@ int main() {
 
     cout << "C++ version (__cplusplus) : " << __cplusplus << endl;
 
-#if defined(__clang__)
-    cout << "Compiler : Clang" << endl;
-#elif defined(__GNUC__)
-    cout << "Compiler : GCC " << __GNUC__ << "." << __GNUC_MINOR__ << endl;
-#elif defined(_MSC_VER)
-    cout << "Compiler : MSVC " << _MSC_VER << endl;
-#endif
+    #if defined(__clang__)
+        cout << "Compiler : Clang" << endl;
+    #elif defined(__GNUC__)
+        cout << "Compiler : GCC " << __GNUC__ << "." << __GNUC_MINOR__ << endl;
+    #elif defined(_MSC_VER)
+        cout << "Compiler : MSVC " << _MSC_VER << endl;
+    #endif
 
     cout << "Pointer size : " << sizeof(void*) * 8 << "-bit system\n";
     return 0;
