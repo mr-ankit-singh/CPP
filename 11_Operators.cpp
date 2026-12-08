@@ -61,6 +61,9 @@
  *  ✔  ==  → Comparison   (compare karna)
  *  ✔  a = 5  aur  a == 5  → bahut alag hain!
  *
+ *  ✔ != ko word mein  not_eq  bhi likh sakte ho  (a not_eq b)
+ *    → poori list neeche section C mein (Alternative Tokens)
+ *
  *
  * ╔═══════════════════════════════════════════════════════════════════════════╗
  * ║   C)  LOGICAL OPERATORS                                                   ║
@@ -93,6 +96,48 @@
  *        if (age >= 18 && hasID)     // Dono true → enter karo
  *        if (age < 10 || hasID)      // Koi ek true → true
  *        if (!hasID)                 // hasID false ho tab
+ *
+ *
+ *  ✔ ALTERNATIVE TOKENS → && || ! ki jagah WORDS bhi likh sakte ho
+ *  ────────────────────────────────────────────────────────────────────────────
+ *  ✔ C++ mein  and  or  not  → asli KEYWORDS hain (koi header nahi chahiye)
+ *  ✔ Bilkul same kaam, same precedence, same short-circuit
+ *  ✔ Code English jaisa padhne mein aata hai → readable
+ *
+ *        if (age >= 18 and hasID)    // same as  &&
+ *        if (age < 10 or hasID)      // same as  ||
+ *        if (not hasID)              // same as  !
+ *
+ *  Poori list (11 alternative tokens):
+ *  ┌──────────────┬──────────────┬────────────────────────────────────────────┐
+ *  │  Symbol      │  Word        │  Kaam                                      │
+ *  ├──────────────┼──────────────┼────────────────────────────────────────────┤
+ *  │     &&       │  and         │  Logical AND                               │
+ *  │     ||       │  or          │  Logical OR                                │
+ *  │     !        │  not         │  Logical NOT                               │
+ *  │     !=       │  not_eq      │  Not equal to  (relational)                │
+ *  ├──────────────┼──────────────┼────────────────────────────────────────────┤
+ *  │     &        │  bitand      │  Bitwise AND                               │
+ *  │     |        │  bitor       │  Bitwise OR                                │
+ *  │     ^        │  xor         │  Bitwise XOR                               │
+ *  │     ~        │  compl       │  Bitwise NOT (complement)                  │
+ *  ├──────────────┼──────────────┼────────────────────────────────────────────┤
+ *  │     &=       │  and_eq      │  a = a & b                                 │
+ *  │     |=       │  or_eq       │  a = a | b                                 │
+ *  │     ^=       │  xor_eq      │  a = a ^ b                                 │
+ *  └──────────────┴──────────────┴────────────────────────────────────────────┘
+ *
+ *  ⚠ Dhyan rakho:
+ *  ✔ Relational mein sirf  !=  ka word hai (not_eq).  ==  <  >  <=  >=
+ *    ke koi word NAHI hote → "equal", "less" likhoge toh ERROR
+ *  ✔ xor → BITWISE hai, logical nahi! Do bool ka logical XOR chahiye
+ *    toh  (a != b)  likho
+ *  ✔ and / or / not → keyword hain, isliye variable ka NAAM nahi ban sakte
+ *        int and = 5;      // ✘ error
+ *  ✔ C language mein ye keywords nahi → wahan #include <iso646.h> chahiye
+ *  ✔ Purane MSVC (Visual Studio) mein /permissive- flag lagta tha
+ *    (g++ / clang mein seedha chal jaata hai)
+ *  ✔ Ek project mein EK style rakho → kahin && kahin and → confusing
  *
  *
  * ╔═══════════════════════════════════════════════════════════════════════════╗
@@ -615,3 +660,49 @@ int main() {
  *        fmod(7.5, 2)  = 1.5
  *        comma result  = 5
  */
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  PROGRAM 10 : Alternative tokens (and, or, not ...)
+// ─────────────────────────────────────────────────────────────────────────────
+
+#include <iostream>
+#include <bitset>
+using namespace std;
+
+int main() {
+
+    int age = 20;
+    bool hasID = true;
+
+    // Logical → && || ! ki jagah words
+    cout << boolalpha;
+    cout << (age >= 18 and hasID) << endl;     // true   (same as &&)
+    cout << (age < 10 or hasID)   << endl;     // true   (same as ||)
+    cout << (not hasID)           << endl;     // false  (same as !)
+    cout << (age not_eq 18)       << endl;     // true   (same as !=)
+
+    // Short-circuit bhi same → age > 100 false, doosra part chalega hi nahi
+    if (age > 100 and hasID) cout << "andar\n";
+    else cout << "bahar\n";                    // bahar
+
+    // Bitwise words  (a = 0101, b = 0011)
+    int a = 5, b = 3;
+    cout << bitset<4>(a bitand b) << endl;     // 0001  (same as &)
+    cout << bitset<4>(a bitor b)  << endl;     // 0111  (same as |)
+    cout << bitset<4>(a xor b)    << endl;     // 0110  (same as ^)
+    cout << (compl a)             << endl;     // -6    (same as ~)
+
+    // Compound words
+    int f = 0;
+    f or_eq 4;                                 // f = f | 4  → 0100
+    f xor_eq 1;                                // f = f ^ 1  → 0101
+    f and_eq 6;                                // f = f & 6  → 0100
+    cout << bitset<4>(f) << endl;              // 0100
+
+    // Logical XOR do bool ka → != use karo (xor bitwise hai)
+    bool x = true, y = false;
+    cout << (x != y) << endl;                  // true
+
+    return 0;
+}
