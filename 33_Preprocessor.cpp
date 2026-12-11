@@ -110,6 +110,32 @@
  *
  *  ✔ Definition: #if / #ifdef decide, BEFORE compiling, which lines of
  *    code are kept. Removed lines are never compiled at all.
+ *  ✔ Easy: preprocessor ek KAINCHI ✂ hai → jo lines nahi chahiye, unhe
+ *    compiler tak pahunchne se PEHLE hi kaat deta hai.
+ *
+ *   your.cpp                      compiler ko milta hai
+ *   ─────────────────────────     ─────────────────────────────────────
+ *   #define PANEER                PANEER defined hai:
+ *   #ifdef PANEER                     cout << "Paneer";
+ *       cout << "Paneer";
+ *   #else                         #define hata do:
+ *       cout << "Aloo";               cout << "Aloo";
+ *   #endif                        (doosri line file se hi GAYAB ✂)
+ *
+ *   LIKHTE HO     MATLAB
+ *   ────────────  ──────────────────────────────────────────────────────
+ *   #ifdef X      X bana hua hai?
+ *   #ifndef X     X NAHI bana hai?  (n = not)
+ *   #if cond      condition true hai?  (#if 0,  #if VERSION >= 2)
+ *   #elif         warna agar ... (else if)
+ *   #else         warna
+ *   #endif        khatam ✋ → har #if ke saath ZAROORI
+ *
+ *   #if  vs  normal if:
+ *   ─────────────────────────────────────────────────────────────────────
+ *   if (x > 5)     → program CHALTE waqt check, dono parts compile hote
+ *   #if VER > 5    → program BANNE se PEHLE check, jhootha part kat jaata
+ *   ⚠ #if mein VARIABLE nahi chalta (tab tak program bana hi nahi)
  *
  *  Syntax:
  *        #ifdef DEBUG                  // is DEBUG defined?
@@ -130,6 +156,8 @@
  *
  *  ✔ Define a macro from the command line:   g++ -DDEBUG file.cpp
  *  ✔ Ek hi code se debug build aur release build — bas flag badlo
+ *  ✔ Yaad rakho: #if / #ifdef = compile se PEHLE decide karna ki kaunsi
+ *    lines rakhni hain aur kaunsi kaatni hain (try: PROGRAM 33.4)
  *
  *
  * ╔═══════════════════════════════════════════════════════════════════════════╗

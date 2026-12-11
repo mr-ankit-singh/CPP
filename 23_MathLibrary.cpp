@@ -262,7 +262,7 @@ int main() {
 
     int angles[] = {0, 30, 45, 60, 90};
     for (int a : angles) {
-        cout << "deg " << setw(2) << a
+        cout << "deg "    << setw(2) << a
              << " → sin " << sin(toRad(a))
              << "  cos "  << cos(toRad(a)) << endl;
     }
